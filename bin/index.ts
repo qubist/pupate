@@ -69,6 +69,18 @@ try {
   logger.warn("WARNING! Pupate lacks read and write access to the current working directory. It might not run correctly if it doesn't have the proper permissions.".yellow)
 }
 
+// Stop at the nearest larva, even if that site is incomplete. eclose will
+// validate it before clearing any output, without falling back to an outer site.
+function useSiteRoot(): void {
+  let directory = process.cwd()
+  while (!fs.existsSync(path.join(directory, 'larva'))) {
+    const parent = path.dirname(directory)
+    if (parent === directory) return
+    directory = parent
+  }
+  process.chdir(directory)
+}
+
 let subcommand = argv._[0]
 
 try {
@@ -83,6 +95,7 @@ try {
       break
     case undefined:
     case 'eclose':
+      useSiteRoot()
       eclose()
       break
     default:

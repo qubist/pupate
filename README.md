@@ -57,7 +57,7 @@ Options:
 
 ### Overview
 
-Pupate needs to run in a Pupate-shaped directory. Here is the tree of one such directory:
+A Pupate site has the following directory structure:
 
 ```
 pupate-site
@@ -96,9 +96,13 @@ First, make the soup.
 
 ### [Eclosion](https://en.wikipedia.org/wiki/Pupa#Emergence) (Generating a site)
 
-In a Pupate-shaped directory, run `pupate eclose` (or just `pupate`) to generate
-css and html in the output directory based on the contents of the `larva/`
-directory. Eclosion also generates an RSS file `rss.xml`.
+Run `pupate eclose` (or just `pupate`) from the site root or any subdirectory,
+including `larva/entries/`. Pupate looks upwards for the nearest directory
+containing `larva/` and resolves relative output paths from there. If that site
+is incomplete, the build stops. The `check` and `spawn` commands still operate
+on the current directory.
+
+Eclosion generates CSS, HTML and an RSS file (`rss.xml`) in the output directory.
 
 Eclosion deletes all files in the output directory and re-creates them. So don't
 store stuff in there. A backup is made to `pupate/.imagobackup/` in case you
