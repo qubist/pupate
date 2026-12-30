@@ -97,7 +97,14 @@ export function eclose(): void {
 
   // Create stylesheet
   createStylesheet(outputLocation, options)
-  logger.info(`Wrote ${pageEntries.length + 3} files`.cyan)
+
+  let filesWritten = pageEntries.length + 3
+  const favicon = './larva/favicon.png'
+  if (fs.existsSync(favicon)) {
+    fs.copyFileSync(favicon, path.join(outputLocation, 'favicon.png'))
+    filesWritten++
+  }
+  logger.info(`Wrote ${filesWritten} files`.cyan)
 
   logger.info(`Emerged! A tender new imago lives at: ${outputLocation.reset}`.green)
 }

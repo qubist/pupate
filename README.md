@@ -79,6 +79,12 @@ plus a homepage file live in `larva/`. Running Pupate
 generates a site in `imago/`. (The location where the site is generated can also
 be customized.)
 
+### Adding a favicon
+
+To give your site a favicon, save a 32×32 PNG as `larva/favicon.png`. Pupate
+copies it to the output directory on each build. The homepage and all entry
+pages already link to it. This file is optional.
+
 ### Editing entries
 
 Each entry is a single text file in the `larva/entries/` directory. The first
