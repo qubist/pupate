@@ -1,6 +1,7 @@
 import * as fs from 'fs'
 import 'colors'
 import * as path from 'path'
+import { parseFragment, serialize } from 'parse5'
 import { logger } from './logger'
 
 import { Entry } from './entry'
@@ -23,19 +24,33 @@ site-specific information:
 */
 
 
+// Titles, links and dates are XML text outside the description's CDATA.
+function escapeXmlText(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+// Close unfinished HTML before a feed reader appends its own markup.
+function renderDescription(content: string): string {
+    const text = unembellish(content)
+    const html = text.includes('<') ? serialize(parseFragment(text)) : text
+
+    // Keep literal ]]> in the description by splitting the surrounding CDATA.
+    return html.replace(/]]>/g, ']]]]><![CDATA[>')
+}
+
 // Render the channel section of the RSS XML file
 function renderChannelSection(homepageEntry: Entry, options: Options): string {
     let title = unembellish(homepageEntry.title)
-    let description = unembellish(homepageEntry.content.split('\n')[0])
+    let description = renderDescription(homepageEntry.content.split('\n')[0])
 
     // Read default channel section of RSS XML from defaults folder
     let channelSection = fs.readFileSync(path.resolve(__dirname, '../../defaults/imago/rss_channel.xmlish')).toString()
     // Replace keywords in reverse order in the template so the replaced content
     // can't interfere with the process (only first occurence is replaced)
     channelSection = channelSection
-        .replace(/SITEDESCRIPTION/, description)
-        .replace(/SITEURL/, options.RSSBaseURL)
-        .replace(/SITETITLE/, title)
+        .replace(/SITEDESCRIPTION/, () => description)
+        .replace(/SITEURL/, () => escapeXmlText(options.RSSBaseURL))
+        .replace(/SITETITLE/, () => escapeXmlText(title))
 
     return channelSection
 }
@@ -46,11 +61,11 @@ function renderItemSection(entry: Entry, options: Options): string {
     let section: string = fs.readFileSync(path.resolve(__dirname, '../../defaults/imago/rss_item.xmlish')).toString()
 
     section = section
-        .replace(/DATE/, entry.datestring)
-        .replace(/DESCRIPTION/, unembellish(entry.content))
-        .replace(/SLUG/, getSlug(entry, options.pageURLsBasedOn))
-        .replace(/SITEURL/, options.RSSBaseURL)
-        .replace(/TITLE/, unembellish(entry.title))
+        .replace(/DATE/, () => escapeXmlText(entry.datestring))
+        .replace(/DESCRIPTION/, () => renderDescription(entry.content))
+        .replace(/SLUG/, () => escapeXmlText(getSlug(entry, options.pageURLsBasedOn)))
+        .replace(/SITEURL/, () => escapeXmlText(options.RSSBaseURL))
+        .replace(/TITLE/, () => escapeXmlText(unembellish(entry.title)))
 
     return section
 }
